@@ -6,6 +6,8 @@ index.html with robust error handling for missing or corrupt data.
 """
 
 import json
+import re
+from urllib.parse import quote
 from pathlib import Path
 from datetime import datetime
 
@@ -14,6 +16,12 @@ REPO_ROOT = Path(__file__).parent.parent.parent.resolve()
 PROJECTS_DIR = REPO_ROOT / "projects"
 OUTPUT_FILE = REPO_ROOT / "index.html"
 TEMPLATES_DIR = Path(__file__).parent / "templates"
+
+def project_url(project_name, entry):
+    if not isinstance(entry, str) or not re.fullmatch(r"(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.html", entry):
+        return None
+    return f"projects/{quote(project_name, safe='')}/{entry}"
+
 
 def load_project_info(project_dir):
     """
@@ -36,7 +44,8 @@ def load_project_info(project_dir):
         "tags": ["Uncategorized"],
         "date_published": "2024-01-01",
         "version": "1.0.0",
-        "project_path": project_name
+        "project_path": project_name,
+        "entry_url": project_url(project_name, "index.html"),
     }
     
     # Try to load actual info
@@ -55,6 +64,8 @@ def load_project_info(project_dir):
                 info[key] = value
         
         info["project_path"] = project_name
+        info["entry_url"] = project_url(project_name, info.get("entry", "index.html")) or fallback["entry_url"]
+        info["editor_url"] = project_url(project_name, info.get("editor_entry"))
         
         # Validate images exist
         images_dir = project_dir / ".project_info" / "images"

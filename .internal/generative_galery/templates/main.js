@@ -276,7 +276,8 @@ function createProjectCard(project) {
                     <span>v${project.version}</span>
                 </div>
                 <div class="project-actions">
-                    <button class="action-btn" onclick="openProject('${project.project_path}', event)">Open Project</button>
+                    <button class="action-btn" onclick="openProject('${project.entry_url}', event)">Open Project</button>
+                    ${project.editor_url ? `<button class="action-btn" onclick="openProject('${project.editor_url}', event)">Open Editor</button>` : ''}
                 </div>
             </div>
         `;
@@ -294,7 +295,8 @@ function createProjectCard(project) {
                     <span>v${project.version}</span>
                 </div>
                 <div class="project-actions">
-                    <button class="action-btn" onclick="openProject('${project.project_path}', event)">Open Project</button>
+                    <button class="action-btn" onclick="openProject('${project.entry_url}', event)">Open Project</button>
+                    ${project.editor_url ? `<button class="action-btn" onclick="openProject('${project.editor_url}', event)">Open Editor</button>` : ''}
                 </div>
             </div>
         `;
@@ -322,7 +324,7 @@ function createProjectCard(project) {
         
         card.onclick = (e) => {
             if (!e.target.closest('.project-info-btn')) {
-                openProject(project.project_path, e);
+                openProject(project.entry_url, e);
             }
         };
     }
@@ -373,9 +375,9 @@ function createProjectCard(project) {
     return card;
 }
 
-function openProject(path, event) {
+function openProject(url, event) {
     if (event) event.stopPropagation();
-    window.location.href = `projects/${path}/index.html`;
+    window.location.href = url;
 }
 
 // Project Info Modal
@@ -387,6 +389,7 @@ function showProjectInfo(project) {
     title.textContent = project.title;
     content.innerHTML = `
         <p class="project-info-description">${project.description_long}</p>
+        ${project.editor_url ? `<p><a href="${project.editor_url}">Open Editor</a></p>` : ''}
         <div class="project-info-details">
             <p><strong>Version:</strong> ${project.version}</p>
             <p><strong>Published:</strong> ${new Date(project.date_published).toLocaleDateString()}</p>

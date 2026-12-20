@@ -165,6 +165,9 @@ Notes:
 
 Each project needs a `.project_info/info.json` file.
 
+The optional `entry` and `editor_entry` fields are paths to HTML files inside the project folder. Leave `entry` unset to open the project's `index.html`. Set `editor_entry` to add an Open Editor action. A checked-out Git submodule can supply the same files and metadata. Commit and publish changes inside a submodule before updating its pinned commit in this repository. Public Pages submodules use HTTPS URLs.
+
+
 Example:
 
 ```json

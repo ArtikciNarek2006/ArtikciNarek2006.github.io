@@ -1,0 +1,3 @@
+[submodule "projects/turtle-js"]
+	path = projects/turtle-js
+	url = https://github.com/ArtikciNarek2006/turtle_js.git

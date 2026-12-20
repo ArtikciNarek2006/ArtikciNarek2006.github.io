@@ -910,6 +910,8 @@ select {
     "date_published": "2026-12-20",
     "version": "1.0",
     "project_path": "audio-visualizer",
+    "entry_url": "projects/audio-visualizer/index.html",
+    "editor_url": null,
     "images_full_paths": [
       "projects/audio-visualizer/.project_info/images/main.png"
     ],
@@ -933,6 +935,8 @@ select {
     "version": "1.0",
     "id": "9a2c5027-e21c-5cb9-9225-0af754179a1d",
     "project_path": "derivative-grapher",
+    "entry_url": "projects/derivative-grapher/index.html",
+    "editor_url": null,
     "images_full_paths": [
       "projects/derivative-grapher/.project_info/images/main.png"
     ],
@@ -956,6 +960,8 @@ select {
     "date_published": "2026-12-20",
     "version": "1.0",
     "project_path": "fourier-drawing",
+    "entry_url": "projects/fourier-drawing/index.html",
+    "editor_url": null,
     "images_full_paths": [
       "projects/fourier-drawing/.project_info/images/main.png"
     ],
@@ -979,6 +985,8 @@ select {
     "version": "1.0",
     "id": "8fb786ad-560d-5ba1-ad20-c837ed36482d",
     "project_path": "fractal-tree",
+    "entry_url": "projects/fractal-tree/index.html",
+    "editor_url": null,
     "images_full_paths": [
       "projects/fractal-tree/.project_info/images/main.png"
     ],
@@ -1002,6 +1010,8 @@ select {
     "date_published": "2026-12-20",
     "version": "1.0",
     "project_path": "led-cube",
+    "entry_url": "projects/led-cube/index.html",
+    "editor_url": null,
     "images_full_paths": [
       "projects/led-cube/.project_info/images/main.png"
     ],
@@ -1026,12 +1036,41 @@ select {
     "version": "0.22+test",
     "id": "086c30a2-ea31-11f0-92ed-9822efcaeacd",
     "project_path": "project_2",
+    "entry_url": "projects/project_2/index.html",
+    "editor_url": null,
     "images_full_paths": [
       "projects/project_2/.project_info/images/main.png",
       "projects/project_2/.project_info/images/3.png",
       "projects/project_2/.project_info/images/1.png"
     ],
     "icon_path": "projects/project_2/.project_info/images/main.png"
+  },
+  {
+    "id": "c0dc2631-e3b9-505f-8f16-dba382f304ca",
+    "title": "TurtleJS",
+    "desciption_short": "A JavaScript turtle editor with drawing and wireframe demos.",
+    "description_long": "Run turtle programs in the responsive browser editor, or browse the polar heart and rotating pyramid demos. The demos and editor use the same turtle engine.",
+    "icon_file_name": "main.png",
+    "images": [
+      "main.png"
+    ],
+    "github_url": "https://github.com/ArtikciNarek2006/turtle_js",
+    "tags": [
+      "JavaScript",
+      "Canvas",
+      "Education"
+    ],
+    "date_published": "2026-12-20",
+    "version": "1.0",
+    "entry": "demos/index.html",
+    "editor_entry": "editor/index.html",
+    "project_path": "turtle-js",
+    "entry_url": "projects/turtle-js/demos/index.html",
+    "editor_url": "projects/turtle-js/editor/index.html",
+    "images_full_paths": [
+      "projects/turtle-js/.project_info/images/main.png"
+    ],
+    "icon_path": "projects/turtle-js/.project_info/images/main.png"
   }
 ];
         
@@ -1313,7 +1352,8 @@ function createProjectCard(project) {
                     <span>v${project.version}</span>
                 </div>
                 <div class="project-actions">
-                    <button class="action-btn" onclick="openProject('${project.project_path}', event)">Open Project</button>
+                    <button class="action-btn" onclick="openProject('${project.entry_url}', event)">Open Project</button>
+                    ${project.editor_url ? `<button class="action-btn" onclick="openProject('${project.editor_url}', event)">Open Editor</button>` : ''}
                 </div>
             </div>
         `;
@@ -1331,7 +1371,8 @@ function createProjectCard(project) {
                     <span>v${project.version}</span>
                 </div>
                 <div class="project-actions">
-                    <button class="action-btn" onclick="openProject('${project.project_path}', event)">Open Project</button>
+                    <button class="action-btn" onclick="openProject('${project.entry_url}', event)">Open Project</button>
+                    ${project.editor_url ? `<button class="action-btn" onclick="openProject('${project.editor_url}', event)">Open Editor</button>` : ''}
                 </div>
             </div>
         `;
@@ -1359,7 +1400,7 @@ function createProjectCard(project) {
         
         card.onclick = (e) => {
             if (!e.target.closest('.project-info-btn')) {
-                openProject(project.project_path, e);
+                openProject(project.entry_url, e);
             }
         };
     }
@@ -1410,9 +1451,9 @@ function createProjectCard(project) {
     return card;
 }
 
-function openProject(path, event) {
+function openProject(url, event) {
     if (event) event.stopPropagation();
-    window.location.href = `projects/${path}/index.html`;
+    window.location.href = url;
 }
 
 // Project Info Modal
@@ -1424,6 +1465,7 @@ function showProjectInfo(project) {
     title.textContent = project.title;
     content.innerHTML = `
         <p class="project-info-description">${project.description_long}</p>
+        ${project.editor_url ? `<p><a href="${project.editor_url}">Open Editor</a></p>` : ''}
         <div class="project-info-details">
             <p><strong>Version:</strong> ${project.version}</p>
             <p><strong>Published:</strong> ${new Date(project.date_published).toLocaleDateString()}</p>
