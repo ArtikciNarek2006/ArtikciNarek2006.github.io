@@ -6,10 +6,13 @@ SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 INTERNAL_DIR="$(dirname "$SCRIPT_DIR")"
 VENV_DIR="$INTERNAL_DIR/venv"
 
-# Colors for output
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
+# Colors for interactive terminals
+GREEN='' YELLOW='' NC=''
+if [[ -t 1 && -z "${NO_COLOR:-}" && "${TERM:-}" != dumb ]]; then
+    GREEN='\033[0;32m'
+    YELLOW='\033[1;33m'
+    NC='\033[0m'
+fi
 
 # Check if virtual environment exists
 if [ ! -d "$VENV_DIR" ]; then
@@ -42,13 +45,6 @@ export -f gallery
 export -f deactivate_gallery
 
 echo -e "${GREEN}Gallery CLI activated!${NC}"
-echo "Available commands:"
-echo "  gallery create [name]              - Create a new project"
-echo "  gallery update [name|all]          - Update project info"
-echo "  gallery remove [name]              - Remove a project"
-echo "  gallery serve                      - Generate and serve gallery"
-echo "  gallery sync                       - Git add, commit, and push"
-echo "  gallery migrate [name] [repo_url]  - Migrate project to new repo"
-echo "  deactivate_gallery                 - Deactivate and exit"
+gallery help --commands
 echo ""
-echo "Run 'gallery help' for more information"
+echo "Run deactivate_gallery to exit or gallery help for examples."

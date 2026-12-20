@@ -32,13 +32,6 @@ function deactivate_gallery {
 }
 
 Write-Host "Gallery CLI activated!" -ForegroundColor Green
-Write-Host "Available commands:"
-Write-Host "  gallery create [name]              - Create a new project"
-Write-Host "  gallery update [name|all]          - Update project info"
-Write-Host "  gallery remove [name]              - Remove a project"
-Write-Host "  gallery serve                      - Generate and serve gallery"
-Write-Host "  gallery sync                       - Git add, commit, and push"
-Write-Host "  gallery migrate [name] [repo_url]  - Migrate project to new repo"
-Write-Host "  deactivate_gallery                 - Deactivate and exit"
+gallery help --commands
 Write-Host ""
-Write-Host "Run 'gallery help' for more information"
+Write-Host "Run deactivate_gallery to exit or gallery help for examples."

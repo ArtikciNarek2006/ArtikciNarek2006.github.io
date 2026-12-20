@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """
-Gallery CLI - Command-line interface for managing the project gallery system.
+Gallery CLI
 
 Available commands:
-  create [name]              - Scaffold a new project folder with required structure
-  update [name|all]          - Validate and sync info.json data
-  remove [name]              - Safely delete a project folder
-    generate | gen             - Generate the gallery index.html without serving it
-  serve                      - Generate gallery and start local http.server
-    sync [--force]             - Automate git add, commit, and push
-  migrate [name] [new_repo]  - Clone project to another repo with renamed references
-  submodule add NAME URL [--branch BRANCH] - Add an HTTPS project submodule
-  submodule init [NAME|all]               - Check out the commits pinned by the gallery
-  submodule update [NAME|all]             - Fetch and check out newer submodule commits
+  gallery create NAME                        Create a project
+  gallery update NAME|all                    Validate project metadata
+  gallery generate                           Build index.html (alias: gen)
+  gallery serve                              Generate and preview the gallery
+  gallery sync [--force]                     Commit and push gallery changes
+  gallery submodule add NAME HTTPS_URL [--branch BRANCH]
+                                             Add a public project submodule
+  gallery submodule init [NAME|all]           Check out the gallery's pinned commits
+  gallery submodule update [NAME|all]         Advance pins to newer commits
+  gallery remove NAME                        Remove a static project
+  gallery migrate NAME REPO_URL               Export a static project to a new repository
+  gallery help                               Show commands and examples
 """
 
 import argparse
@@ -905,22 +907,25 @@ def migrate_project(name, new_repo_url):
         status("error", f"Error: Migration failed - {e}")
         return 1
 
-def print_help():
-    """Print help message."""
-    print(__doc__)
+def print_help(*, commands_only=False):
+    """Print the shared command summary and optional examples."""
+    help_text = __doc__.strip()
+    print(help_text.split("\n\n", 1)[1] if commands_only else help_text)
+    if commands_only:
+        return
     print("\nExamples:")
-    print("  cli.py create my-new-project")
-    print("  cli.py update all")
-    print("  cli.py submodule add demo https://github.com/user/demo.git --branch main")
-    print("  cli.py submodule init all")
-    print("  cli.py submodule update demo")
-    print("  cli.py generate")
-    print("  cli.py gen")
-    print("  cli.py serve")
-    print("  cli.py sync")
-    print("  cli.py sync --force")
-    print("  cli.py remove old-project")
-    print("  cli.py migrate my-project https://github.com/user/new-repo.git")
+    print("  gallery create my-new-project")
+    print("  gallery update all")
+    print("  gallery submodule add demo https://github.com/user/demo.git --branch main")
+    print("  gallery submodule init all")
+    print("  gallery submodule update demo")
+    print("  gallery generate")
+    print("  gallery gen")
+    print("  gallery serve")
+    print("  gallery sync")
+    print("  gallery sync --force")
+    print("  gallery remove old-project")
+    print("  gallery migrate my-project https://github.com/user/new-repo.git")
 
 def main():
     """Main CLI entry point."""
@@ -967,7 +972,7 @@ def main():
         return migrate_project(name, new_repo)
     
     elif command in ["help", "-h", "--help"]:
-        print_help()
+        print_help(commands_only=sys.argv[2:] == ["--commands"])
         return 0
     
     else:

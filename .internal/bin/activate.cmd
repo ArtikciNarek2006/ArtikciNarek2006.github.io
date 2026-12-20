@@ -24,13 +24,6 @@ doskey gallery=python "%SCRIPT_DIR%cli.py" $*
 doskey deactivate_gallery=call "%VENV_DIR%\Scripts\deactivate.bat" $T echo Gallery CLI deactivated
 
 echo Gallery CLI activated!
-echo Available commands:
-echo   gallery create [name]              - Create a new project
-echo   gallery update [name^|all]          - Update project info
-echo   gallery remove [name]              - Remove a project
-echo   gallery serve                      - Generate and serve gallery
-echo   gallery sync                       - Git add, commit, and push
-echo   gallery migrate [name] [repo_url]  - Migrate project to new repo
-echo   deactivate_gallery                 - Deactivate and exit
+python "%SCRIPT_DIR%cli.py" help --commands
 echo.
-echo Run 'gallery help' for more information
+echo Run deactivate_gallery to exit or gallery help for examples.
