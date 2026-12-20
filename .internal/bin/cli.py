@@ -10,8 +10,12 @@ Available commands:
   serve                      - Generate gallery and start local http.server
     sync [--force]             - Automate git add, commit, and push
   migrate [name] [new_repo]  - Clone project to another repo with renamed references
+  submodule add NAME URL [--branch BRANCH] - Add an HTTPS project submodule
+  submodule init [NAME|all]               - Check out the commits pinned by the gallery
+  submodule update [NAME|all]             - Fetch and check out newer submodule commits
 """
 
+import argparse
 import sys
 import os
 import json
@@ -267,6 +271,109 @@ def run_git_command(args, *, auth=False, capture_output=False, text=True, check=
         cwd=cwd,
     )
 
+def gallery_submodules():
+    """Return the immediate project folders tracked as Git submodules."""
+    result = run_git_command(
+        ["ls-files", "--stage", "-z", "--", "projects/"],
+        cwd=REPO_ROOT, capture_output=True, check=False,
+    )
+    modules = {}
+    for record in result.stdout.split("\0"):
+        entry, _, path = record.partition("\t")
+        if not entry.startswith("160000 ") or not entry.endswith(" 0"):
+            continue
+        project = Path(path)
+        if project.parent == Path("projects"):
+            modules[project.name] = path
+    return modules
+
+
+def submodule_command(args):
+    parser = argparse.ArgumentParser(prog="gallery submodule")
+    commands = parser.add_subparsers(dest="operation", required=True)
+    add = commands.add_parser("add", help="Add a public HTTPS project submodule")
+    add.add_argument("name")
+    add.add_argument("url")
+    add.add_argument("--branch", help="Branch to follow when updating the pin")
+    for operation, help_text in (
+        ("init", "Check out the pinned commits"),
+        ("update", "Fetch and advance to the remote branch"),
+    ):
+        command = commands.add_parser(operation, help=help_text)
+        command.add_argument("name", nargs="?", default="all", help="Project name or all")
+
+    options = parser.parse_args(args)
+    try:
+        if options.operation == "add":
+            if options.name.lower() == "all" or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", options.name):
+                parser.error("use a project name made of letters, numbers, dashes, or underscores (except 'all')")
+            url = urlsplit(options.url)
+            if (url.scheme != "https" or not url.hostname or not url.path.strip("/")
+                    or url.username is not None or url.password is not None or url.query or url.fragment):
+                parser.error("use an absolute public HTTPS repository URL without credentials")
+            path = f"projects/{options.name}"
+            if (REPO_ROOT / path).exists() or (REPO_ROOT / path).is_symlink():
+                parser.error(f"project path already exists: {path}")
+            command = ["submodule", "add"]
+            if options.branch:
+                command += ["--branch", options.branch]
+            run_git_command([*command, "--", options.url, path], cwd=REPO_ROOT)
+            run_git_command(
+                ["submodule", "update", "--init", "--recursive", "--checkout", "--", path],
+                cwd=REPO_ROOT,
+            )
+            print("Git staged .gitmodules and the submodule pin. Commit them with index.html to publish.")
+            return generate_gallery_only()
+
+        modules = gallery_submodules()
+        if options.name.lower() == "all":
+            paths = list(modules.values())
+            if not paths:
+                print("No project submodules are registered.")
+                return 0
+        else:
+            if options.name not in modules:
+                parser.error(f"no submodule project named {options.name!r}")
+            paths = [modules[options.name]]
+
+        # An initialized submodule has its own .git file or directory. Checking
+        # status in an empty directory would report the parent repository.
+        for path in paths:
+            checkout = REPO_ROOT / path
+            if not (checkout / ".git").exists():
+                continue
+            status = run_git_command(
+                ["status", "--porcelain", "--untracked-files=normal"],
+                cwd=checkout, capture_output=True,
+            )
+            if status.stdout.strip():
+                print(f"Error: {path} has local changes. Commit or stash them in the project repo first.")
+                return 1
+
+        if options.operation == "init":
+            run_git_command(
+                ["submodule", "update", "--init", "--recursive", "--checkout", "--", *paths],
+                cwd=REPO_ROOT,
+            )
+        else:
+            run_git_command(
+                ["submodule", "update", "--init", "--remote", "--checkout", "--", *paths],
+                cwd=REPO_ROOT,
+            )
+            # Only the selected gallery projects follow a remote branch. Their
+            # nested dependencies still follow the pins in the project commits.
+            for path in paths:
+                run_git_command(
+                    ["submodule", "update", "--init", "--recursive", "--checkout"],
+                    cwd=REPO_ROOT / path,
+                )
+            print("Review and stage the updated submodule pins with index.html before publishing.")
+        return generate_gallery_only()
+    except (subprocess.CalledProcessError, OSError, ValueError) as exc:
+        print(f"Error: submodule {options.operation} failed: {exc}")
+        return 1
+
+
 def create_project(name):
     """Create a new project with the required folder structure."""
     if not name:
@@ -397,6 +504,7 @@ def update_project(name):
         print("Usage: update [name|all]")
         return 1
     
+    modules = gallery_submodules()
     if name.lower() == "all":
         # Update all projects
         if not PROJECTS_DIR.exists():
@@ -412,7 +520,7 @@ def update_project(name):
         success_count = 0
         
         for project_dir in projects:
-            if validate_and_sync_project(project_dir):
+            if validate_and_sync_project(project_dir, read_only=project_dir.name in modules):
                 success_count += 1
         
         print(f"✓ Updated {success_count}/{len(projects)} project(s)")
@@ -425,18 +533,21 @@ def update_project(name):
             print(f"Error: Project '{name}' not found")
             return 1
         
-        if validate_and_sync_project(project_dir):
+        if validate_and_sync_project(project_dir, read_only=project_dir.name in modules):
             print(f"✓ Project '{name}' updated successfully")
             return 0
         else:
             print(f"✗ Failed to update project '{name}'")
             return 1
 
-def validate_and_sync_project(project_dir):
+def validate_and_sync_project(project_dir, *, read_only=False):
     """Validate and sync a single project's info.json."""
     info_path = project_dir / ".project_info" / "info.json"
     
     if not info_path.exists():
+        if read_only:
+            print(f"  Error: {project_dir.name} - initialize the submodule and add .project_info/info.json in its repo.")
+            return False
         print(f"  Warning: {project_dir.name} - info.json not found, creating default...")
         return create_default_info(project_dir)
     
@@ -470,6 +581,9 @@ def validate_and_sync_project(project_dir):
                 print(f"  Info: {project_dir.name} - synced images list")
         
         if updated:
+            if read_only:
+                print(f"  Error: {project_dir.name} - fix its metadata in the submodule repo and update the pin.")
+                return False
             with open(info_path, "w", encoding="utf-8") as f:
                 json.dump(info, f, indent=4, ensure_ascii=False)
             print(f"  ✓ {project_dir.name} - validated and synced")
@@ -533,6 +647,10 @@ def remove_project(name):
         print("Usage: remove [name]")
         return 1
     
+    if name in gallery_submodules():
+        print(f"Error: '{name}' is a submodule. Manage it with Git submodule commands.")
+        return 1
+
     project_dir = PROJECTS_DIR / name
     
     if not project_dir.exists():
@@ -712,6 +830,10 @@ def migrate_project(name, new_repo_url):
         print("Usage: migrate [name] [new_repo_url]")
         return 1
     
+    if name in gallery_submodules():
+        print(f"Error: '{name}' is a submodule. Manage it with Git submodule commands.")
+        return 1
+
     project_dir = PROJECTS_DIR / name
     
     if not project_dir.exists():
@@ -779,6 +901,9 @@ def print_help():
     print("\nExamples:")
     print("  cli.py create my-new-project")
     print("  cli.py update all")
+    print("  cli.py submodule add demo https://github.com/user/demo.git --branch main")
+    print("  cli.py submodule init all")
+    print("  cli.py submodule update demo")
     print("  cli.py generate")
     print("  cli.py gen")
     print("  cli.py serve")
@@ -803,6 +928,9 @@ def main():
         name = sys.argv[2] if len(sys.argv) > 2 else None
         return update_project(name)
     
+    elif command == "submodule":
+        return submodule_command(sys.argv[2:])
+
     elif command == "remove":
         name = sys.argv[2] if len(sys.argv) > 2 else None
         return remove_project(name)

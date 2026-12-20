@@ -60,6 +60,8 @@ gallery update my-project
 gallery update all
 ```
 
+For a submodule project, `gallery update` validates metadata in place. Fix metadata in the project repository, publish the fix there, and then advance the gallery pin.
+
 Generate the gallery only:
 
 ```bash
@@ -88,6 +90,55 @@ gallery sync --force
 gallery migrate my-project https://github.com/user/new-repo.git
 gallery help
 ```
+
+## Project submodules
+
+A submodule lets the gallery publish a demo from a standalone project repository. The gallery pins a specific commit. Publishing a project update leaves that pin in place until you advance it from the gallery.
+
+Prepare the standalone project's main branch with its entry page and `.project_info/info.json`. Set `entry` for a demo page such as `demos/index.html` and `editor_entry` if the gallery should also offer an Open Editor button. Push that commit to the project’s public repository before adding it to the gallery.
+
+### Gallery commands
+
+```bash
+gallery submodule add my-demo https://github.com/user/my-demo.git --branch main
+gallery submodule init all
+gallery submodule update my-demo
+```
+
+- `add` checks out the project under `projects/<name>/`, stages its pin and `.gitmodules`, and regenerates `index.html`. The URL must be public HTTPS. Omit `--branch` to follow the remote's default branch when updating.
+- `init [name|all]` checks out the pinned commits, including nested dependencies, and regenerates `index.html`. Use this after cloning or pulling the gallery, especially if it now contains a different pin.
+- `update [name|all]` fetches and checks out the newer commit for each selected project, initializes any nested dependencies at their pinned commits, and regenerates `index.html`. It leaves the new project pins for you to review and stage. It stops if any selected initialized submodule has local changes.
+
+`init` and `update` default to all registered gallery projects. Generate and serve can use what is already checked out. The submodule commands leave publishing to your usual Git workflow.
+
+### Add a submodule manually
+
+From the gallery repository root, after publishing the project’s metadata and entry page:
+
+```bash
+git submodule add -b main https://github.com/user/my-demo.git projects/my-demo
+git submodule update --init --recursive -- projects/my-demo
+gallery update my-demo
+gallery generate
+git add .gitmodules projects/my-demo index.html
+git commit -m "Add My Demo to gallery"
+git push
+```
+
+### Advance a project manually
+
+Push the updated project commit to its own repository first. Then run these commands in the gallery repository root:
+
+```bash
+git submodule update --remote --checkout -- projects/my-demo
+git -C projects/my-demo submodule update --init --recursive --checkout
+gallery generate
+git add projects/my-demo index.html
+git commit -m "Update My Demo in gallery"
+git push
+```
+
+If you only need the versions the gallery already pins, run `git submodule update --init --recursive --checkout` or clone with `git clone --recurse-submodules`. A detached HEAD inside a submodule is normal. Work on the standalone project checkout when editing its code or metadata.
 
 ## `gallery migrate`
 
@@ -208,9 +259,7 @@ git commit -m "Update gallery"
 git push
 ```
 
-The repository already includes a GitHub Actions workflow in `.github/workflows/deploy.yml`.
-
-If you do not want to use GitHub Actions for a project, move `.github` to `.github_disabled` and commit that change manually. You can move it back later when you want the workflow again.
+For branch-based GitHub Pages, commit the generated index and use public HTTPS submodules so Pages can fetch the pinned commits. The optional custom workflow is stored under `.github_disabled/workflows/deploy.yml`. It checks out submodules recursively if you enable it by moving it into `.github/workflows/`.
 
 ## GitHub credentials
 
@@ -227,10 +276,7 @@ Use the provided `template.env` file as a starting point, then copy it to `.env`
 
 ## GitHub Pages setup
 
-1. Open repository Settings.
-2. Go to Pages.
-3. Set Source to GitHub Actions.
-4. Push changes that include the generated `index.html`.
+Open **Settings → Pages**. For the checked-in static site, select **Deploy from a branch** and choose the branch and root folder that contain `index.html`. If you enable the optional workflow, select **GitHub Actions** instead. GitHub Pages follows the committed submodule pins. [GitHub Pages submodule documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-submodules-with-github-pages)
 
 ## Gallery features
 
