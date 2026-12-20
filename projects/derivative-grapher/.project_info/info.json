@@ -1,0 +1,18 @@
+{
+    "icon_file_name": "main.png",
+    "images": [
+        "main.png"
+    ],
+    "description_long": "Enter a function and its derivative, then move the slider to see how the tangent slope changes along the curve. The two expressions are supplied separately.",
+    "desciption_short": "Graph a function, its derivative, and a moving tangent.",
+    "title": "Derivative Grapher",
+    "github_url": "None",
+    "tags": [
+        "JavaScript",
+        "Canvas",
+        "Mathematics"
+    ],
+    "date_published": "2026-12-20",
+    "version": "1.0",
+    "id": "9a2c5027-e21c-5cb9-9225-0af754179a1d"
+}

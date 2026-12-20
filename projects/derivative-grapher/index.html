@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="hy">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Derivative Grapher</title>
+    <link rel="stylesheet" href="./style.css">
+    <script src="./utils.js"></script>
+    <script src="./plot.js"></script>
+</head>
+
+<body>
+
+    <div id="left">
+        <h1>ֆունկցիան ու շոշափողը</h1>
+        <canvas id="canv_1"></canvas>
+        <div class="inp_block">
+            <label class="text_in_label">f(x) = <input type="text" id="in_1" value="(0.1*x)**3 + 2 * (0.1*x)**2 - 3*x - 2"></label>
+            <button onclick="graph_canvas_1_input()">Graph</button>
+        </div>
+        <div class="inp_block">
+            <label>step_x = <input type="number" id="step_x_1" value="1" min="0.2" max="20" step="1"></label>
+            <label>limit_x = <input type="text" id="limit_x_1" value="-Infinity, Infinity"
+                    onmouseup="if(event.which == 2){this.value = '-Infinity, Infinity';}"></label>
+        </div>
+        <div class="inp_block">
+            <input type="range" id="derivative_inp_x" step="0.01">
+            <!-- <input type="checkbox" id="derivative_on_off" checked> -->
+        </div>
+    </div>
+
+    <div id="right">
+        <h1>Ֆունկցիայի ածանցյալը</h1>
+        <canvas id="canv_2" class="canv_2"></canvas>
+        <div class="inp_block">
+            <label class="text_in_label">f '(x) = <input type="text" id="in_2" value="0.001*3*x**2 + 0.04*x - 3"></label>
+            <button onclick="graph_canvas_2_input()">Graph</button>
+        </div>
+        <div class="inp_block">
+            <label>step_x = <input type="number" id="step_x_2" value="1" min="0.2" max="20" step="1"></label>
+            <label>limit_x = <input type="text" id="limit_x_2" value="-Infinity, Infinity"
+                    onmouseup="if(event.which == 2){this.value = '-Infinity, Infinity';}"></label>
+        </div>
+    </div>
+
+    <script src="./script.js"></script>
+</body>
+
+</html>

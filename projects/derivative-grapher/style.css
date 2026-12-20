@@ -1,0 +1,110 @@
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: #222220;
+    color: white;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    overflow: hidden;
+}
+
+*{font-family: Arial, Helvetica, sans-serif;}
+
+h1{
+    margin: 0;
+}
+
+div {
+    box-sizing: border-box;
+    padding: 2.5vmin;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #0003;
+    margin: 0.5vmin 2vmin;
+    border-radius: 2.5vmin;
+    height: 98vh;
+    width: 48vw;
+}
+
+#right, #left{
+    margin: 0;
+}
+
+canvas {
+    box-sizing: border-box;
+    background-color: #22221f;
+    box-shadow: #4d4d4d 0 0 1.5vmin 0vmin;
+    border-radius: 2vmin;
+}
+
+.inp_block {
+    padding: 1.5vmin 2.5vmin;
+    margin-bottom: 0;
+    flex-direction: row;
+    justify-content: space-between;
+    height: min-content;
+    width: 100%;
+}
+
+.inp_block label{
+    font-size: 2.5vmin;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+}
+
+.inp_block .text_in_label {
+    width: 80%;
+}
+
+.inp_block input[type="number"] {
+    font-size: 2vmin;
+    border-radius: 1vmin;
+    padding: 1vmin 0.5vmin;
+
+}
+
+.inp_block input[type="text"] {
+    font-size: 2vmin;
+    border-radius: 1vmin;
+    padding: 1vmin 0.5vmin;
+    width: 80%;
+}
+
+.inp_block input[type="range"] {
+    width: 100%;
+    /* width: 80%; */
+}
+
+.inp_block input[type="checkbox"] {
+    width: min-content;
+    width: 2.5vmin;
+    height: 2.5vmin;
+}
+
+button{
+    transition-duration: 0.15s;
+    padding: 1vmin 1.5vmin;
+    font-size: 2vmin;
+    border-radius: 1vmin;
+    background-color: #04AA6D;
+    color: white;
+    font-weight: bold;
+    border: #8feea8  0.5vmin solid;
+}
+
+button:hover{
+    background-color: #05cc83;
+}
+
+button:active{
+    background-color: #017e50;
+    border-color: #395f43;
+}

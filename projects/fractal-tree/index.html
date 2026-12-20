@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fractal Tree</title>
+    <style>
+        body, html{
+            overflow: hidden;
+            padding: 0;
+            margin: 0;
+            background-color: #111;
+        }
+        .controls {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            padding: .75rem 1rem;
+            border: 1px solid #424440;
+            border-radius: .65rem;
+            background: #191b19;
+            color: #dce4db;
+            font: 14px/1.45 system-ui, sans-serif;
+        }
+        .controls strong { display: block; color: #fff; margin-bottom: .25rem; }
+    </style>
+</head>
+<body>
+    <aside class="controls" aria-label="Mouse controls">
+        <strong>Fractal Tree</strong>
+        Scroll to change the branch angle<br>
+        Alt + scroll to change the branch scale<br>
+        Shift + scroll to change the trunk length
+    </aside>
+    <canvas id="canvas" aria-label="Randomized fractal tree"></canvas>
+    <script src="./script.js"></script>
+</body>
+</html>

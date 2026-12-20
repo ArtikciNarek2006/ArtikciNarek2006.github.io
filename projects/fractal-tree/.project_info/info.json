@@ -1,0 +1,18 @@
+{
+    "icon_file_name": "main.png",
+    "images": [
+        "main.png"
+    ],
+    "description_long": "A Canvas experiment that varies branch angles and taper to generate tree silhouettes. Scroll to change the angle, or use Alt or Shift with the scroll wheel to adjust branch scale and trunk length.",
+    "desciption_short": "A recursive tree with randomized branch angles.",
+    "title": "Fractal Tree",
+    "github_url": "None",
+    "tags": [
+        "JavaScript",
+        "Canvas",
+        "Generative Art"
+    ],
+    "date_published": "2026-12-20",
+    "version": "1.0",
+    "id": "8fb786ad-560d-5ba1-ad20-c837ed36482d"
+}
