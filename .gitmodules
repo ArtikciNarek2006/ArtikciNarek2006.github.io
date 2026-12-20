@@ -1,3 +1,7 @@
 [submodule "projects/turtle-js"]
 	path = projects/turtle-js
 	url = https://github.com/ArtikciNarek2006/turtle_js.git
+[submodule "projects/earthquake-globe"]
+	path = projects/earthquake-globe
+	url = https://github.com/ArtikciNarek2006/EarthQuakes_3d_globe.git
+	branch = main
