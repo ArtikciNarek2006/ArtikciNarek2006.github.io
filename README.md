@@ -47,6 +47,8 @@ Windows CMD:
 
 ## Commands
 
+The CLI colors status messages in an interactive terminal. Set `NO_COLOR=1` to disable colors. Redirected output stays plain.
+
 Create a project:
 
 ```bash

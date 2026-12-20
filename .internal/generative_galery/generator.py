@@ -11,6 +11,11 @@ from urllib.parse import quote
 from pathlib import Path
 from datetime import datetime
 
+if __package__:
+    from .terminal import status
+else:
+    from terminal import status
+
 # Constants
 REPO_ROOT = Path(__file__).parent.parent.parent.resolve()
 PROJECTS_DIR = REPO_ROOT / "projects"
@@ -50,7 +55,7 @@ def load_project_info(project_dir):
     
     # Try to load actual info
     if not info_path.exists():
-        print(f"  Warning: {project_name}/info.json not found, using fallback")
+        status("warning", f"  Warning: {project_name}/info.json not found, using fallback")
         fallback["project_path"] = project_name
         return fallback
     
@@ -76,7 +81,7 @@ def load_project_info(project_dir):
                 if img_path.exists():
                     valid_images.append(f"projects/{project_name}/.project_info/images/{img}")
                 else:
-                    print(f"  Warning: {project_name} - image {img} not found")
+                    status("warning", f"  Warning: {project_name} - image {img} not found")
             info["images_full_paths"] = valid_images
         else:
             info["images_full_paths"] = []
@@ -92,17 +97,17 @@ def load_project_info(project_dir):
         return info
         
     except json.JSONDecodeError as e:
-        print(f"  Error: {project_name}/info.json is corrupted: {e}")
+        status("error", f"  Error: {project_name}/info.json is corrupted: {e}")
         print(f"  Using fallback data for {project_name}")
         return fallback
     except Exception as e:
-        print(f"  Error loading {project_name}: {e}")
+        status("error", f"  Error loading {project_name}: {e}")
         return fallback
 
 def scan_projects():
     """Scan projects directory and return list of project info."""
     if not PROJECTS_DIR.exists():
-        print("Warning: Projects directory not found")
+        status("warning", "Warning: Projects directory not found")
         return []
     
     projects = []
@@ -150,19 +155,19 @@ def generate_html(projects):
 
 def generate_gallery():
     """Main function to generate the gallery."""
-    print("Scanning projects...")
+    status("info", "Scanning projects...")
     projects = scan_projects()
     
-    print(f"Found {len(projects)} project(s)")
+    status("info", f"Found {len(projects)} project(s)")
     
-    print("Generating HTML...")
+    status("info", "Generating HTML...")
     html = generate_html(projects)
     
-    print(f"Writing to {OUTPUT_FILE}...")
+    status("info", f"Writing to {OUTPUT_FILE}...")
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         f.write(html)
     
-    print(f"✓ Gallery generated successfully at {OUTPUT_FILE}")
+    status("success", f"✓ Gallery generated successfully at {OUTPUT_FILE}")
     return True
 
 if __name__ == "__main__":

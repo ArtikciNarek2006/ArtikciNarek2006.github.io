@@ -36,6 +36,7 @@ import time
 # Add parent directory to path to import gallery generator
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from generative_galery import generator
+from generative_galery.terminal import status
 
 # Constants
 REPO_ROOT = Path(__file__).parent.parent.parent.resolve()
@@ -194,7 +195,7 @@ def push_with_auth(remote_url, branch_name, force=False, backup_branch_name=None
             if backup_result.returncode != 0:
                 return backup_result, f"Failed to create remote backup branch '{backup_branch_name}'"
 
-            print(f"Created remote backup branch '{backup_branch_name}'")
+            status("success", f"Created remote backup branch '{backup_branch_name}'")
 
     return run_git_command(["push", remote_url, refspec], capture_output=True, text=True, check=False), None
 
@@ -288,8 +289,15 @@ def gallery_submodules():
     return modules
 
 
+class GalleryArgumentParser(argparse.ArgumentParser):
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        status("error", f"{self.prog}: error: {message}", file=sys.stderr)
+        self.exit(2)
+
+
 def submodule_command(args):
-    parser = argparse.ArgumentParser(prog="gallery submodule")
+    parser = GalleryArgumentParser(prog="gallery submodule")
     commands = parser.add_subparsers(dest="operation", required=True)
     add = commands.add_parser("add", help="Add a public HTTPS project submodule")
     add.add_argument("name")
@@ -322,14 +330,14 @@ def submodule_command(args):
                 ["submodule", "update", "--init", "--recursive", "--checkout", "--", path],
                 cwd=REPO_ROOT,
             )
-            print("Git staged .gitmodules and the submodule pin. Commit them with index.html to publish.")
+            status("success", "Git staged .gitmodules and the submodule pin. Commit them with index.html to publish.")
             return generate_gallery_only()
 
         modules = gallery_submodules()
         if options.name.lower() == "all":
             paths = list(modules.values())
             if not paths:
-                print("No project submodules are registered.")
+                status("info", "No project submodules are registered.")
                 return 0
         else:
             if options.name not in modules:
@@ -342,12 +350,12 @@ def submodule_command(args):
             checkout = REPO_ROOT / path
             if not (checkout / ".git").exists():
                 continue
-            status = run_git_command(
+            working_tree = run_git_command(
                 ["status", "--porcelain", "--untracked-files=normal"],
                 cwd=checkout, capture_output=True,
             )
-            if status.stdout.strip():
-                print(f"Error: {path} has local changes. Commit or stash them in the project repo first.")
+            if working_tree.stdout.strip():
+                status("error", f"Error: {path} has local changes. Commit or stash them in the project repo first.")
                 return 1
 
         if options.operation == "init":
@@ -367,17 +375,17 @@ def submodule_command(args):
                     ["submodule", "update", "--init", "--recursive", "--checkout"],
                     cwd=REPO_ROOT / path,
                 )
-            print("Review and stage the updated submodule pins with index.html before publishing.")
+            status("info", "Review and stage the updated submodule pins with index.html before publishing.")
         return generate_gallery_only()
     except (subprocess.CalledProcessError, OSError, ValueError) as exc:
-        print(f"Error: submodule {options.operation} failed: {exc}")
+        status("error", f"Error: submodule {options.operation} failed: {exc}")
         return 1
 
 
 def create_project(name):
     """Create a new project with the required folder structure."""
     if not name:
-        print("Error: Project name is required")
+        status("error", "Error: Project name is required")
         print("Usage: create [name]")
         return 1
     
@@ -386,10 +394,10 @@ def create_project(name):
     project_dir = PROJECTS_DIR / safe_name
     
     if project_dir.exists():
-        print(f"Error: Project '{safe_name}' already exists")
+        status("error", f"Error: Project '{safe_name}' already exists")
         return 1
     
-    print(f"Creating project '{safe_name}'...")
+    status("info", f"Creating project '{safe_name}'...")
     
     # Create project structure
     project_dir.mkdir(parents=True, exist_ok=True)
@@ -490,7 +498,7 @@ console.log('Project loaded successfully!');
     with open(project_dir / "script.js", "w", encoding="utf-8") as f:
         f.write(js_content)
     
-    print(f"✓ Project '{safe_name}' created successfully!")
+    status("success", f"✓ Project '{safe_name}' created successfully!")
     print(f"  Location: {project_dir}")
     print(f"  Add images to: {project_dir}/.project_info/images/")
     print(f"  Edit info at: {project_dir}/.project_info/info.json")
@@ -500,7 +508,7 @@ console.log('Project loaded successfully!');
 def update_project(name):
     """Validate and sync project info.json data."""
     if not name:
-        print("Error: Project name is required")
+        status("error", "Error: Project name is required")
         print("Usage: update [name|all]")
         return 1
     
@@ -508,36 +516,38 @@ def update_project(name):
     if name.lower() == "all":
         # Update all projects
         if not PROJECTS_DIR.exists():
-            print("Error: Projects directory not found")
+            status("error", "Error: Projects directory not found")
             return 1
         
         projects = [p for p in PROJECTS_DIR.iterdir() if p.is_dir()]
         if not projects:
-            print("No projects found")
+            status("info", "No projects found")
             return 0
         
-        print(f"Updating {len(projects)} project(s)...")
+        status("info", f"Updating {len(projects)} project(s)...")
         success_count = 0
         
         for project_dir in projects:
             if validate_and_sync_project(project_dir, read_only=project_dir.name in modules):
                 success_count += 1
         
-        print(f"✓ Updated {success_count}/{len(projects)} project(s)")
-        return 0 if success_count == len(projects) else 1
+        complete = success_count == len(projects)
+        marker = "✓" if complete else "✗"
+        status("success" if complete else "warning", f"{marker} Updated {success_count}/{len(projects)} project(s)")
+        return 0 if complete else 1
     
     else:
         # Update single project
         project_dir = PROJECTS_DIR / name
         if not project_dir.exists():
-            print(f"Error: Project '{name}' not found")
+            status("error", f"Error: Project '{name}' not found")
             return 1
         
         if validate_and_sync_project(project_dir, read_only=project_dir.name in modules):
-            print(f"✓ Project '{name}' updated successfully")
+            status("success", f"✓ Project '{name}' updated successfully")
             return 0
         else:
-            print(f"✗ Failed to update project '{name}'")
+            status("error", f"✗ Failed to update project '{name}'")
             return 1
 
 def validate_and_sync_project(project_dir, *, read_only=False):
@@ -546,9 +556,9 @@ def validate_and_sync_project(project_dir, *, read_only=False):
     
     if not info_path.exists():
         if read_only:
-            print(f"  Error: {project_dir.name} - initialize the submodule and add .project_info/info.json in its repo.")
+            status("error", f"  Error: {project_dir.name} - initialize the submodule and add .project_info/info.json in its repo.")
             return False
-        print(f"  Warning: {project_dir.name} - info.json not found, creating default...")
+        status("warning", f"  Warning: {project_dir.name} - info.json not found, creating default...")
         return create_default_info(project_dir)
     
     try:
@@ -562,7 +572,7 @@ def validate_and_sync_project(project_dir, *, read_only=False):
         updated = False
         for field in required_fields:
             if field not in info:
-                print(f"  Warning: {project_dir.name} - missing field '{field}', adding default...")
+                status("warning", f"  Warning: {project_dir.name} - missing field '{field}', adding default...")
                 info[field] = get_default_field_value(field, project_dir.name)
                 updated = True
         
@@ -578,25 +588,25 @@ def validate_and_sync_project(project_dir, *, read_only=False):
             if set(info.get("images", [])) != set(actual_images):
                 info["images"] = actual_images
                 updated = True
-                print(f"  Info: {project_dir.name} - synced images list")
+                status("info", f"  Info: {project_dir.name} - synced images list")
         
         if updated:
             if read_only:
-                print(f"  Error: {project_dir.name} - fix its metadata in the submodule repo and update the pin.")
+                status("error", f"  Error: {project_dir.name} - fix its metadata in the submodule repo and update the pin.")
                 return False
             with open(info_path, "w", encoding="utf-8") as f:
                 json.dump(info, f, indent=4, ensure_ascii=False)
-            print(f"  ✓ {project_dir.name} - validated and synced")
+            status("success", f"  ✓ {project_dir.name} - validated and synced")
         else:
-            print(f"  ✓ {project_dir.name} - already valid")
+            status("success", f"  ✓ {project_dir.name} - already valid")
         
         return True
         
     except json.JSONDecodeError as e:
-        print(f"  Error: {project_dir.name} - invalid JSON: {e}")
+        status("error", f"  Error: {project_dir.name} - invalid JSON: {e}")
         return False
     except Exception as e:
-        print(f"  Error: {project_dir.name} - {e}")
+        status("error", f"  Error: {project_dir.name} - {e}")
         return False
 
 def create_default_info(project_dir):
@@ -643,47 +653,47 @@ def get_default_field_value(field, project_name):
 def remove_project(name):
     """Safely delete a project folder."""
     if not name:
-        print("Error: Project name is required")
+        status("error", "Error: Project name is required")
         print("Usage: remove [name]")
         return 1
     
     if name in gallery_submodules():
-        print(f"Error: '{name}' is a submodule. Manage it with Git submodule commands.")
+        status("error", f"Error: '{name}' is a submodule. Manage it with Git submodule commands.")
         return 1
 
     project_dir = PROJECTS_DIR / name
     
     if not project_dir.exists():
-        print(f"Error: Project '{name}' not found")
+        status("error", f"Error: Project '{name}' not found")
         return 1
     
     # Confirm deletion
-    print(f"Warning: This will permanently delete the project '{name}'")
+    status("warning", f"Warning: This will permanently delete the project '{name}'")
     print(f"Location: {project_dir}")
     response = input("Type 'yes' to confirm: ")
     
     if response.lower() != "yes":
-        print("Deletion cancelled")
+        status("warning", "Deletion cancelled")
         return 0
     
     try:
         shutil.rmtree(project_dir)
-        print(f"✓ Project '{name}' removed successfully")
+        status("success", f"✓ Project '{name}' removed successfully")
         return 0
     except Exception as e:
-        print(f"Error: Failed to remove project - {e}")
+        status("error", f"Error: Failed to remove project - {e}")
         return 1
 
 def generate_gallery_only():
     """Generate the gallery without starting a server."""
-    print("Generating gallery...")
+    status("info", "Generating gallery...")
 
     try:
         generator.generate_gallery()
-        print("✓ Gallery generated successfully")
+        status("success", "✓ Gallery generated successfully")
         return 0
     except Exception as e:
-        print(f"Error: {e}")
+        status("error", f"Error: {e}")
         return 1
 
 def find_available_port(start_port=8000, max_port=8100):
@@ -711,7 +721,7 @@ def serve_gallery():
         os.chdir(REPO_ROOT)
         port = find_available_port(8000)
         
-        print(f"\nStarting server at http://localhost:{port}")
+        status("info", f"\nStarting server at http://localhost:{port}")
         print("Press Ctrl+C to stop the server\n")
         
         # Open browser after a short delay
@@ -733,7 +743,7 @@ def serve_gallery():
         print("\n\nServer stopped")
         return 0
     except Exception as e:
-        print(f"Error: {e}")
+        status("error", f"Error: {e}")
         return 1
 
 def sync_git(force=False):
@@ -744,7 +754,7 @@ def sync_git(force=False):
         # Check if git repo
         result = subprocess.run(["git", "status"], capture_output=True, text=True)
         if result.returncode != 0:
-            print("Error: Not a git repository")
+            status("error", "Error: Not a git repository")
             return 1
         
         # Check for changes
@@ -758,17 +768,17 @@ def sync_git(force=False):
         ahead_count, behind_count = get_branch_divergence(remote_sha)
 
         if ahead_count == 0 and behind_count > 0 and not force:
-            print(f"Error: Local branch '{branch_name}' is behind 'origin/{branch_name}' by {behind_count} commit(s).")
+            status("error", f"Error: Local branch '{branch_name}' is behind 'origin/{branch_name}' by {behind_count} commit(s).")
             print(build_sync_hint(branch_name, force=False))
             return 1
 
         should_push = working_tree_dirty or ahead_count > 0 or force
         if not should_push:
-            print("No changes to commit")
+            status("info", "No changes to commit")
             return 0
 
         if working_tree_dirty:
-            print("Changes detected:")
+            status("info", "Changes detected:")
             print(result.stdout)
 
             # Get commit message
@@ -777,11 +787,11 @@ def sync_git(force=False):
                 message = f"Update gallery - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"
 
             # Git add
-            print("\nAdding files...")
+            status("info", "\nAdding files...")
             subprocess.run(["git", "add", "."], check=True)
 
             # Git commit
-            print("Committing changes...")
+            status("info", "Committing changes...")
             subprocess.run(["git", "commit", "-m", message], check=True)
 
         username, password = get_github_credentials()
@@ -791,14 +801,14 @@ def sync_git(force=False):
         auth_remote_url = build_authenticated_remote_url(remote_url, username, password)
 
         if force:
-            print("Force mode enabled: creating a remote backup before overwrite...")
+            status("warning", "Force mode enabled: creating a remote backup before overwrite...")
 
-        print("Pushing to remote...")
+        status("info", "Pushing to remote...")
         backup_branch_name = f"backup-{datetime.now().strftime('%Y%m%d-%H%M%S')}" if force else None
         result, backup_error = push_with_auth(auth_remote_url, branch_name, force=force, backup_branch_name=backup_branch_name)
 
         if backup_error:
-            print(f"Error: {backup_error}")
+            status("error", f"Error: {backup_error}")
             print(build_sync_hint(branch_name, force=True))
             return 1
 
@@ -806,41 +816,41 @@ def sync_git(force=False):
             fetch_result = subprocess.run(["git", "fetch", "origin", branch_name], capture_output=True, text=True)
             if fetch_result.returncode != 0:
                 stderr = (fetch_result.stderr or "").strip()
-                print(f"Warning: push succeeded but failed to refresh origin/{branch_name}: {stderr if stderr else 'unknown error'}")
-            print("✓ Changes synced successfully")
+                status("warning", f"Warning: push succeeded but failed to refresh origin/{branch_name}: {stderr if stderr else 'unknown error'}")
+            status("success", "✓ Changes synced successfully")
             return 0
 
         stderr = (result.stderr or "").strip()
-        print(f"Error: Git push failed - {stderr if stderr else 'unknown error'}")
+        status("error", f"Error: Git push failed - {stderr if stderr else 'unknown error'}")
         print(build_sync_hint(branch_name, force))
-        print("Changes remain committed locally but were not pushed")
+        status("info", "Changes remain committed locally but were not pushed")
         return 1
         
     except subprocess.CalledProcessError as e:
-        print(f"Error: Git command failed - {e}")
+        status("error", f"Error: Git command failed - {e}")
         return 1
     except Exception as e:
-        print(f"Error: {e}")
+        status("error", f"Error: {e}")
         return 1
 
 def migrate_project(name, new_repo_url):
     """Clone a project to another repo with renamed references."""
     if not name or not new_repo_url:
-        print("Error: Project name and new repo URL are required")
+        status("error", "Error: Project name and new repo URL are required")
         print("Usage: migrate [name] [new_repo_url]")
         return 1
     
     if name in gallery_submodules():
-        print(f"Error: '{name}' is a submodule. Manage it with Git submodule commands.")
+        status("error", f"Error: '{name}' is a submodule. Manage it with Git submodule commands.")
         return 1
 
     project_dir = PROJECTS_DIR / name
     
     if not project_dir.exists():
-        print(f"Error: Project '{name}' not found")
+        status("error", f"Error: Project '{name}' not found")
         return 1
     
-    print(f"Migrating project '{name}' to {new_repo_url}...")
+    status("info", f"Migrating project '{name}' to {new_repo_url}...")
     
     MIGRATIONS_DIR.mkdir(parents=True, exist_ok=True)
     export_name = f"{name}-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
@@ -874,7 +884,7 @@ def migrate_project(name, new_repo_url):
         subprocess.run(["git", "branch", "-M", "main"], check=True)
         subprocess.run(["git", "remote", "add", "origin", new_repo_url], check=True)
 
-        print(f"\nReady to push to new repository from {export_dir}.")
+        status("info", f"\nReady to push to new repository from {export_dir}.")
         response = input("Push to remote? (yes/no): ")
 
         if response.lower() == "yes":
@@ -884,15 +894,15 @@ def migrate_project(name, new_repo_url):
 
             auth_remote_url = build_authenticated_remote_url(new_repo_url, username, password)
             run_git_command(["push", auth_remote_url, "main"], check=True, cwd=export_dir)
-            print(f"✓ Project migrated successfully to {new_repo_url}")
+            status("success", f"✓ Project migrated successfully to {new_repo_url}")
         else:
-            print(f"Project prepared in {export_dir}")
+            status("success", f"Project prepared in {export_dir}")
             print("You can manually push later")
 
         return 0
 
     except Exception as e:
-        print(f"Error: Migration failed - {e}")
+        status("error", f"Error: Migration failed - {e}")
         return 1
 
 def print_help():
@@ -945,7 +955,7 @@ def main():
         sync_args = sys.argv[2:]
         invalid_args = [arg for arg in sync_args if arg not in ["--force", "-f"]]
         if invalid_args:
-            print(f"Error: Unknown sync option(s): {' '.join(invalid_args)}")
+            status("error", f"Error: Unknown sync option(s): {' '.join(invalid_args)}")
             print("Usage: sync [--force]")
             return 1
 
@@ -961,7 +971,7 @@ def main():
         return 0
     
     else:
-        print(f"Error: Unknown command '{command}'")
+        status("error", f"Error: Unknown command '{command}'")
         print_help()
         return 1
 
