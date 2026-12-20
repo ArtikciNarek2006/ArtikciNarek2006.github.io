@@ -1,0 +1,18 @@
+{
+    "id": "2a7febf6-8b41-57b2-afac-49bf9954e5b7",
+    "title": "Audio Spectrum Visualizer",
+    "desciption_short": "A real-time spectrum driven by an audio input.",
+    "description_long": "Uses the Web Audio analyser to visualize frequency data from a microphone or a system loopback or monitor input. Allow browser audio-input access and select the desired source through your browser or operating system.",
+    "icon_file_name": "main.png",
+    "images": [
+        "main.png"
+    ],
+    "github_url": "None",
+    "tags": [
+        "JavaScript",
+        "Canvas",
+        "Web Audio"
+    ],
+    "date_published": "2026-12-20",
+    "version": "1.0"
+}

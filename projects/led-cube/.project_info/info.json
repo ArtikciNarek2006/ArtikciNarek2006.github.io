@@ -1,0 +1,18 @@
+{
+    "id": "c29deb3e-5f35-54e5-88f3-ee50a42d2414",
+    "title": "Arduino LED Cube Simulator",
+    "desciption_short": "A browser simulator for an 8 × 8 × 8 LED cube.",
+    "description_long": "A WebGL simulator originally built to preview animation effects for a soldered Arduino-driven LED cube. The default rain animation steps through layers of 64 LEDs. Drag to orbit the cube and scroll to zoom.",
+    "icon_file_name": "main.png",
+    "images": [
+        "main.png"
+    ],
+    "github_url": "None",
+    "tags": [
+        "JavaScript",
+        "WebGL",
+        "Arduino"
+    ],
+    "date_published": "2026-12-20",
+    "version": "1.0"
+}

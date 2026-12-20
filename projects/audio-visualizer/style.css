@@ -1,0 +1,33 @@
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: #202030;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 
+canvas{
+    border: 1px red solid;
+} */
+
+#fps::before {
+    content: "FPS: ";
+}
+
+#fps {
+    display: none;
+    margin: 0;
+    padding: 0;
+    color: red;
+    font-size: 4vmin;
+    font-weight: bold;
+    font-family: "Consolas";
+    position: absolute;
+    top: 2vmin;
+    left: 2vmin;
+}

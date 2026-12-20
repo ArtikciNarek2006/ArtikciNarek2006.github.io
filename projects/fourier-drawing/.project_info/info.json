@@ -1,0 +1,18 @@
+{
+    "id": "ac1a3c93-7424-54eb-b4bc-479c47ebfd47",
+    "title": "Fourier Drawing",
+    "desciption_short": "An outline reconstructed with rotating Fourier circles.",
+    "description_long": "An SVG outline was converted into coordinate samples with Python. The browser visualizes the reconstruction as a sum of rotating components computed with the discrete Fourier transform.",
+    "icon_file_name": "main.png",
+    "images": [
+        "main.png"
+    ],
+    "github_url": "None",
+    "tags": [
+        "JavaScript",
+        "Canvas",
+        "Mathematics"
+    ],
+    "date_published": "2026-12-20",
+    "version": "1.0"
+}
