@@ -268,16 +268,9 @@ For branch-based GitHub Pages, commit the generated index and use public HTTPS s
 
 ## GitHub credentials
 
-The CLI automatically reads GitHub credentials from a root `.env` file when it needs to talk to `github.com` over HTTPS.
+`gallery sync` uses the CLI's HTTPS authentication when both `GITHUB_USERNAME` and `GITHUB_PASSWORD` are set. If either variable is missing, it prints a warning and runs `git push` using your existing Git configuration, such as SSH or a credential helper. `gallery sync --force` also supports that authentication fallback and creates its backup branch on `origin` before overwriting the remote branch.
 
-Use these variables:
-
-- `GITHUB_USERNAME`
-- `GITHUB_PASSWORD`
-
-The file is loaded automatically for commands like `gallery sync`, `gallery sync --force`, and `gallery migrate` when they need to push to GitHub.
-
-Use the provided `template.env` file as a starting point, then copy it to `.env` and fill in your values.
+For the CLI's HTTPS setup, copy `template.env` to `.env` in the repository root and set `GITHUB_USERNAME` to your GitHub username and `GITHUB_PASSWORD` to your access token. The CLI automatically loads `.env` for sync and migration.
 
 ## GitHub Pages setup
 

@@ -179,7 +179,7 @@ def build_sync_hint(branch_name, force):
 
 
 def push_with_auth(remote_url, branch_name, force=False, backup_branch_name=None):
-    """Push the current branch using a temporary authenticated remote URL."""
+    """Push the current branch to a named remote or authenticated URL."""
     refspec = f"HEAD:refs/heads/{branch_name}"
     if force:
         refspec = f"+{refspec}"
@@ -797,17 +797,25 @@ def sync_git(force=False):
             subprocess.run(["git", "commit", "-m", message], check=True)
 
         username, password = get_github_credentials()
-        if not username or not password:
-            raise RuntimeError("GITHUB_USERNAME and GITHUB_PASSWORD must be set in .env for authenticated Git operations")
-
-        auth_remote_url = build_authenticated_remote_url(remote_url, username, password)
+        use_https_credentials = bool(username and password)
+        if not use_https_credentials:
+            status(
+                "warning",
+                "Warning: GITHUB_USERNAME and GITHUB_PASSWORD are not both set. Using Git's configured authentication. "
+                "For HTTPS authentication, copy template.env to .env and fill in both values.",
+            )
 
         if force:
             status("warning", "Force mode enabled: creating a remote backup before overwrite...")
 
         status("info", "Pushing to remote...")
-        backup_branch_name = f"backup-{datetime.now().strftime('%Y%m%d-%H%M%S')}" if force else None
-        result, backup_error = push_with_auth(auth_remote_url, branch_name, force=force, backup_branch_name=backup_branch_name)
+        backup_error = None
+        if use_https_credentials or force:
+            push_remote = build_authenticated_remote_url(remote_url, username, password) if use_https_credentials else "origin"
+            backup_branch_name = f"backup-{datetime.now().strftime('%Y%m%d-%H%M%S')}" if force else None
+            result, backup_error = push_with_auth(push_remote, branch_name, force=force, backup_branch_name=backup_branch_name)
+        else:
+            result = subprocess.run(["git", "push"], capture_output=True, text=True)
 
         if backup_error:
             status("error", f"Error: {backup_error}")
