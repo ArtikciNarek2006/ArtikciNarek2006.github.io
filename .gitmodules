@@ -5,3 +5,7 @@
 	path = projects/earthquake-globe
 	url = https://github.com/ArtikciNarek2006/EarthQuakes_3d_globe.git
 	branch = main
+[submodule "projects/hay-aspet"]
+	path = projects/hay-aspet
+	url = https://github.com/ArtikciNarek2006/hay-aspet.git
+	branch = main
