@@ -909,6 +909,7 @@ select {
     ],
     "date_published": "2026-12-20",
     "version": "3.1",
+    "date_created": "2021-05-22",
     "project_path": "audio-visualizer",
     "entry_url": "projects/audio-visualizer/index.html",
     "editor_url": null,
@@ -934,6 +935,7 @@ select {
     "date_published": "2026-12-20",
     "version": "1.0",
     "id": "9a2c5027-e21c-5cb9-9225-0af754179a1d",
+    "date_created": "2023-04-15",
     "project_path": "derivative-grapher",
     "entry_url": "projects/derivative-grapher/index.html",
     "editor_url": null,
@@ -946,7 +948,7 @@ select {
     "id": "ac1a3c93-7424-54eb-b4bc-479c47ebfd47",
     "title": "Fourier Drawing",
     "desciption_short": "An outline reconstructed with rotating Fourier circles.",
-    "description_long": "An SVG outline was converted into coordinate samples with Python. The browser visualizes the reconstruction as a sum of rotating components computed with the discrete Fourier transform.",
+    "description_long": "Explore how the discrete Fourier transform reconstructs a sampled SVG outline. Change the number of rotating vectors, adjust the speed, and compare the approximation with the original path.",
     "icon_file_name": "main.png",
     "images": [
       "main.png"
@@ -958,7 +960,8 @@ select {
       "Mathematics"
     ],
     "date_published": "2026-12-20",
-    "version": "1.0",
+    "version": "1.1",
+    "date_created": "2022-02-04",
     "project_path": "fourier-drawing",
     "entry_url": "projects/fourier-drawing/index.html",
     "editor_url": null,
@@ -984,6 +987,7 @@ select {
     "date_published": "2026-12-20",
     "version": "1.0",
     "id": "8fb786ad-560d-5ba1-ad20-c837ed36482d",
+    "date_created": "2021-11-15",
     "project_path": "fractal-tree",
     "entry_url": "projects/fractal-tree/index.html",
     "editor_url": null,
@@ -1009,6 +1013,7 @@ select {
     ],
     "date_published": "2026-12-20",
     "version": "1.0",
+    "date_created": "2024-02-10",
     "project_path": "led-cube",
     "entry_url": "projects/led-cube/index.html",
     "editor_url": null,
@@ -1016,34 +1021,6 @@ select {
       "projects/led-cube/.project_info/images/main.png"
     ],
     "icon_path": "projects/led-cube/.project_info/images/main.png"
-  },
-  {
-    "icon_file_name": "main.png",
-    "images": [
-      "main.png",
-      "3.png",
-      "1.png"
-    ],
-    "description_long": "Pnas naosn oadx naodnxo nnosdnn ianofdncf ondcn onsocn zodcn onzodnc ozndo nzd.",
-    "desciption_short": "Simple calculator App with ai 123123",
-    "title": "AI Calculator 123123",
-    "github_url": "None",
-    "tags": [
-      "AI",
-      "Utils"
-    ],
-    "date_published": "2023-05-10",
-    "version": "0.22+test",
-    "id": "086c30a2-ea31-11f0-92ed-9822efcaeacd",
-    "project_path": "project_2",
-    "entry_url": "projects/project_2/index.html",
-    "editor_url": null,
-    "images_full_paths": [
-      "projects/project_2/.project_info/images/main.png",
-      "projects/project_2/.project_info/images/3.png",
-      "projects/project_2/.project_info/images/1.png"
-    ],
-    "icon_path": "projects/project_2/.project_info/images/main.png"
   },
   {
     "id": "c0dc2631-e3b9-505f-8f16-dba382f304ca",
@@ -1061,9 +1038,10 @@ select {
       "Education"
     ],
     "date_published": "2026-12-20",
-    "version": "1.1",
+    "version": "1.2",
     "entry": "demos/index.html",
     "editor_entry": "editor/index.html",
+    "date_created": "2021-10-25",
     "project_path": "turtle-js",
     "entry_url": "projects/turtle-js/demos/index.html",
     "editor_url": "projects/turtle-js/editor/index.html",
@@ -1278,15 +1256,23 @@ function filterProjects() {
     sortProjects();
 }
 
+function projectDate(project) {
+    return new Date(project.date_created || project.date_published);
+}
+
+function formatProjectDate(project) {
+    return projectDate(project).toLocaleDateString(undefined, { timeZone: 'UTC' });
+}
+
 function sortProjects() {
     const sortBy = document.getElementById('sortBy').value;
     
     filteredProjects.sort((a, b) => {
         switch(sortBy) {
             case 'date-desc':
-                return new Date(b.date_published) - new Date(a.date_published);
+                return projectDate(b) - projectDate(a);
             case 'date-asc':
-                return new Date(a.date_published) - new Date(b.date_published);
+                return projectDate(a) - projectDate(b);
             case 'name-asc':
                 return a.title.localeCompare(b.title);
             case 'name-desc':
@@ -1348,7 +1334,7 @@ function createProjectCard(project) {
                     ${project.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
                 </div>
                 <div class="project-meta">
-                    <span>📅 ${new Date(project.date_published).toLocaleDateString()}</span>
+                    <span>📅 ${formatProjectDate(project)}</span>
                     <span>v${project.version}</span>
                 </div>
                 <div class="project-actions">
@@ -1367,7 +1353,7 @@ function createProjectCard(project) {
                     ${project.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
                 </div>
                 <div class="project-meta">
-                    <span>📅 ${new Date(project.date_published).toLocaleDateString()}</span>
+                    <span>📅 ${formatProjectDate(project)}</span>
                     <span>v${project.version}</span>
                 </div>
                 <div class="project-actions">
@@ -1383,7 +1369,7 @@ function createProjectCard(project) {
             <div class="project-content">
                 <h3 class="project-title">${project.title}</h3>
                 <div class="project-meta">
-                    <span>📅 ${new Date(project.date_published).toLocaleDateString()}</span>
+                    <span>📅 ${formatProjectDate(project)}</span>
                 </div>
             </div>
             <button class="project-info-btn" data-project-id="${project.id}">
@@ -1468,7 +1454,7 @@ function showProjectInfo(project) {
         ${project.editor_url ? `<p><a href="${project.editor_url}">Open Editor</a></p>` : ''}
         <div class="project-info-details">
             <p><strong>Version:</strong> ${project.version}</p>
-            <p><strong>Published:</strong> ${new Date(project.date_published).toLocaleDateString()}</p>
+            <p><strong>${project.date_created ? "Created" : "Published"}:</strong> ${formatProjectDate(project)}</p>
             <p><strong>Tags:</strong> ${project.tags.join(', ')}</p>
         </div>
     `;

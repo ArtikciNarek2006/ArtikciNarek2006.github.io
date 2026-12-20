@@ -202,15 +202,23 @@ function filterProjects() {
     sortProjects();
 }
 
+function projectDate(project) {
+    return new Date(project.date_created || project.date_published);
+}
+
+function formatProjectDate(project) {
+    return projectDate(project).toLocaleDateString(undefined, { timeZone: 'UTC' });
+}
+
 function sortProjects() {
     const sortBy = document.getElementById('sortBy').value;
     
     filteredProjects.sort((a, b) => {
         switch(sortBy) {
             case 'date-desc':
-                return new Date(b.date_published) - new Date(a.date_published);
+                return projectDate(b) - projectDate(a);
             case 'date-asc':
-                return new Date(a.date_published) - new Date(b.date_published);
+                return projectDate(a) - projectDate(b);
             case 'name-asc':
                 return a.title.localeCompare(b.title);
             case 'name-desc':
@@ -272,7 +280,7 @@ function createProjectCard(project) {
                     ${project.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
                 </div>
                 <div class="project-meta">
-                    <span>📅 ${new Date(project.date_published).toLocaleDateString()}</span>
+                    <span>📅 ${formatProjectDate(project)}</span>
                     <span>v${project.version}</span>
                 </div>
                 <div class="project-actions">
@@ -291,7 +299,7 @@ function createProjectCard(project) {
                     ${project.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
                 </div>
                 <div class="project-meta">
-                    <span>📅 ${new Date(project.date_published).toLocaleDateString()}</span>
+                    <span>📅 ${formatProjectDate(project)}</span>
                     <span>v${project.version}</span>
                 </div>
                 <div class="project-actions">
@@ -307,7 +315,7 @@ function createProjectCard(project) {
             <div class="project-content">
                 <h3 class="project-title">${project.title}</h3>
                 <div class="project-meta">
-                    <span>📅 ${new Date(project.date_published).toLocaleDateString()}</span>
+                    <span>📅 ${formatProjectDate(project)}</span>
                 </div>
             </div>
             <button class="project-info-btn" data-project-id="${project.id}">
@@ -392,7 +400,7 @@ function showProjectInfo(project) {
         ${project.editor_url ? `<p><a href="${project.editor_url}">Open Editor</a></p>` : ''}
         <div class="project-info-details">
             <p><strong>Version:</strong> ${project.version}</p>
-            <p><strong>Published:</strong> ${new Date(project.date_published).toLocaleDateString()}</p>
+            <p><strong>${project.date_created ? "Created" : "Published"}:</strong> ${formatProjectDate(project)}</p>
             <p><strong>Tags:</strong> ${project.tags.join(', ')}</p>
         </div>
     `;

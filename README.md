@@ -231,10 +231,13 @@ Example:
   "images": ["screenshot1.png", "screenshot2.png"],
   "github_url": "https://github.com/user/repo",
   "tags": ["Tag1", "Tag2"],
+  "date_created": "2021-11-15",
   "date_published": "2024-05-20",
   "version": "1.0.0"
 }
 ```
+
+Set the optional `date_created` for older projects. The gallery shows and sorts by that date when present, and otherwise uses `date_published`. For projects copied from older drives, the dates here come from the oldest surviving project-specific source files, excluding copied-folder dates, vendor files, and generated gallery assets.
 
 Required fields should be kept valid, but the generator will fall back to defaults when some data is missing.
 
