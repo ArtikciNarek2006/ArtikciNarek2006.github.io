@@ -2,7 +2,7 @@
     "id": "2a7febf6-8b41-57b2-afac-49bf9954e5b7",
     "title": "Audio Spectrum Visualizer",
     "desciption_short": "A real-time spectrum driven by an audio input.",
-    "description_long": "Uses the Web Audio analyser to visualize frequency data from a microphone or a system loopback or monitor input. Allow browser audio-input access and select the desired source through your browser or operating system.",
+    "description_long": "The v3 Web Audio visualizer displays a real-time spectrum from a microphone or system monitor input. Choose your input, FFT size, layout, colors, and mouse trail before starting, then use the keyboard shortcuts during playback.",
     "icon_file_name": "main.png",
     "images": [
         "main.png"
@@ -14,5 +14,5 @@
         "Web Audio"
     ],
     "date_published": "2026-12-20",
-    "version": "1.0"
+    "version": "3.1"
 }

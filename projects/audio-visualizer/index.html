@@ -1,17 +1,91 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Audio Spectrum Visualizer v3</title>
     <link rel="stylesheet" href="./style.css">
-    <script src="./settings.js"></script>
-    <title>Visualizer: 17 May 2022</title>
+    <script defer src="./settings.js"></script>
+    <script defer src="./draw.js"></script>
+    <script defer src="./script.js"></script>
 </head>
 <body>
-    <canvas id="canvas">no canvas</canvas>
-    <p id="fps">0</p>
-    <script src="./draw.js"></script>
-    <script src="./script.js"></script>
+    <canvas id="canvas" aria-label="Audio spectrum"></canvas>
+    <output id="fps" hidden>0</output>
+    <div class="tools" id="tools" hidden>
+        <button type="button" id="help-button" aria-controls="hints">Keys</button>
+        <button type="button" id="settings-button" aria-controls="setup">Settings</button>
+    </div>
+    <aside id="hints" aria-label="Keyboard shortcuts" hidden>
+        <span><kbd>1</kbd>–<kbd>6</kbd> or numpad: color</span>
+        <span><kbd>F</kbd> FPS</span>
+        <span><kbd>R</kbd> Restart</span>
+        <span><kbd>+</kbd>/<kbd>−</kbd> Size</span>
+        <span><kbd>?</kbd> Keys</span>
+    </aside>
+
+    <section id="setup" aria-labelledby="setup-title">
+        <form id="settings-form">
+            <h1 id="setup-title">Audio Spectrum Visualizer</h1>
+            <p>Choose a microphone or a system monitor input. Device names may appear after you grant audio permission.</p>
+            <div class="fields primary">
+                <label>Audio input
+                    <select id="audio-input" name="device"><option value="">System default</option></select>
+                </label>
+                <label>FFT size
+                    <select name="fftSize">
+                        <option>128</option><option>256</option><option>512</option>
+                        <option selected>1024</option><option>2048</option><option>4096</option>
+                        <option>8192</option><option>16384</option><option>32768</option>
+                    </select>
+                </label>
+                <label>Layout
+                    <select name="layout">
+                        <option value="mirrored">Mirrored 2 × 2</option>
+                        <option value="single">One panel</option>
+                        <option value="stacked">Stacked</option>
+                        <option value="sideBySide">Side by side</option>
+                        <option value="custom">Custom shape</option>
+                    </select>
+                </label>
+                <label>Color mode
+                    <select name="colorMode">
+                        <option value="1">1 · Hue spectrum</option>
+                        <option value="2">2 · Frequency gradient</option>
+                        <option value="3">3 · Forward blend</option>
+                        <option value="4">4 · Reverse blend</option>
+                        <option value="5" selected>5 · Mirrored blend</option>
+                        <option value="6">6 · Center blend</option>
+                    </select>
+                </label>
+            </div>
+            <div id="custom-layout" hidden>
+                <label>Custom shape
+                    <textarea name="shape" rows="3" spellcheck="false"></textarea>
+                </label>
+                <p>Enter a JSON grid of <code>[x, y]</code> pairs. Use <code>1</code> or <code>-1</code> to set each panel’s direction.</p>
+            </div>
+            <label class="check trail-toggle"><input name="mouseTrail" type="checkbox"> Mouse trail</label>
+
+            <details>
+                <summary>Spectrum and display</summary>
+                <div class="fields" id="spectrum-fields"></div>
+            </details>
+            <details>
+                <summary>Background and audio reaction</summary>
+                <div class="fields" id="background-fields"></div>
+            </details>
+            <details>
+                <summary>Mouse trail settings</summary>
+                <div class="fields" id="trail-fields"></div>
+            </details>
+
+            <p id="setup-status" role="alert" hidden></p>
+            <footer>
+                <button type="submit" id="start-button">Start visualizer</button>
+                <button type="button" id="cancel-button" hidden>Cancel</button>
+            </footer>
+        </form>
+    </section>
 </body>
 </html>
